@@ -76,13 +76,35 @@ internal class MethodHandlerMetadataFactory
 
     public static MethodHandlerMetadata CreateServiceMethodHandlerMetadata<T>(string methodName)
     {
-        var methods = typeof(T).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(x => x.Name == methodName).ToArray();
+        var methods = GetInstanceMethods(typeof(T), methodName);
         switch (methods.Length)
         {
             case 0: throw new InvalidOperationException($"The method '{methodName}' was not found in the Service '{typeof(T).Name}'");
             case 1: return CreateServiceMethodHandlerMetadata(typeof(T), methods[0]);
             default: throw new InvalidOperationException($"There are two or more methods with the same name in the Service '{typeof(T).Name}' (Method: {methodName}). Service does not support method overloading.");
         }
+    }
+
+    static MethodInfo[] GetInstanceMethods(Type type, string methodName)
+    {
+        var methods = type.GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(x => x.Name == methodName).ToArray();
+        if (methods.Length != 0)
+        {
+            return methods;
+        }
+
+        // The flattened lookup above does not surface non-public methods
+        // inherited from base classes. Walking the hierarchy with DeclaredOnly, which finds them on every runtime.
+        for (var current = type.BaseType; current is not null; current = current.BaseType)
+        {
+            methods = current.GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly).Where(x => x.Name == methodName).ToArray();
+            if (methods.Length != 0)
+            {
+                return methods;
+            }
+        }
+
+        return [];
     }
 
     public static MethodHandlerMetadata CreateServiceMethodHandlerMetadata(Type serviceClass, MethodInfo methodInfo)
@@ -112,7 +134,7 @@ internal class MethodHandlerMetadataFactory
 
     public static StreamingHubMethodHandlerMetadata CreateStreamingHubMethodHandlerMetadata<T>(string methodName)
     {
-        var methods = typeof(T).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(x => x.Name == methodName).ToArray();
+        var methods = GetInstanceMethods(typeof(T), methodName);
         switch (methods.Length)
         {
             case 0: throw new InvalidOperationException($"The method '{methodName}' was not found in the StreamingHub '{typeof(T).Name}'");

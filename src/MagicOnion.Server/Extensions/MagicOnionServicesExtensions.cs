@@ -63,8 +63,11 @@ public static class MagicOnionServicesExtensions
             });
 
         // Add: Multicaster
-        services.TryAddSingleton<IInMemoryProxyFactory>(DynamicInMemoryProxyFactory.Instance);
-        services.TryAddSingleton<IRemoteProxyFactory>(DynamicRemoteProxyFactory.Instance);
+        // Register the dynamic factories lazily. Touching `.Instance` here would run their
+        // static constructors via Reflection.Emit, even when the application has registered its
+        // own factories. That would crash on NativeAOT.
+        services.TryAddSingleton<IInMemoryProxyFactory>(static _ => DynamicInMemoryProxyFactory.Instance);
+        services.TryAddSingleton<IRemoteProxyFactory>(static _ => DynamicRemoteProxyFactory.Instance);
         services.TryAddSingleton<IRemoteSerializer, MagicOnionRemoteSerializer>();
         services.TryAddSingleton<IMulticastGroupProvider, RemoteGroupProvider>();
         services.TryAddSingleton<MagicOnionManagedGroupProvider>();
