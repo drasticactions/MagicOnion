@@ -14,7 +14,7 @@ public class MagicOnionStreamingHubConnectMethod<[DynamicallyAccessedMembers(Mag
     public string ServiceName { get; }
     public string MethodName { get; }
 
-    public MethodHandlerMetadata Metadata { get; } = MethodHandlerMetadataFactory.CreateServiceMethodHandlerMetadata<TService>("MagicOnion.Server.Internal.IStreamingHubBase.Connect");
+    public MethodHandlerMetadata Metadata { get; } = MethodHandlerMetadataFactory.CreateStreamingHubConnectMethodHandlerMetadata<TService>();
 
     public MagicOnionStreamingHubConnectMethod(string serviceName)
     {

@@ -9,7 +9,10 @@ using Microsoft.Extensions.Options;
 
 namespace MagicOnion.Server.Binder.Internal;
 
-internal class MagicOnionGrpcServiceMethodProvider<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService> : IServiceMethodProvider<TService>
+// NOTE: The annotation of TService must be EXACTLY the same as the one of IServiceMethodProvider<TService>.
+//       Microsoft.Extensions.DependencyInjection rejects open-generic registrations with mismatched annotations.
+//       The additional members required (like Interfaces) are preserved through the annotations of MagicOnionGrpcServiceMappingContext.Map<T>.
+internal class MagicOnionGrpcServiceMethodProvider<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.GrpcServiceAccessibility)] TService> : IServiceMethodProvider<TService>
     where TService : class
 {
     readonly IMagicOnionGrpcMethodProvider[] methodProviders;
@@ -27,6 +30,7 @@ internal class MagicOnionGrpcServiceMethodProvider<[DynamicallyAccessedMembers(M
         this.logger = logger;
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2091", Justification = "The members of the service implementation type are preserved through the annotations of MagicOnionGrpcServiceMappingContext.Map<T> where the service type is registered.")]
     public void OnServiceMethodDiscovery(ServiceMethodProviderContext<TService> context)
     {
         if (!typeof(TService).IsAssignableTo(typeof(IServiceMarker))) return;

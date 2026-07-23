@@ -75,6 +75,14 @@ public class StreamingHubMethodHandlerMetadata
 internal class MethodHandlerMetadataFactory
 {
 
+    /// <summary>
+    /// Creates a metadata for the StreamingHub connection method.
+    /// The method is implemented explicitly by StreamingHubBase, and the reflection metadata for the private implementation
+    /// method may be trimmed. We use the interface method instead of looking up the implementation method by its name.
+    /// </summary>
+    public static MethodHandlerMetadata CreateStreamingHubConnectMethodHandlerMetadata<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] T>()
+        => CreateServiceMethodHandlerMetadata(typeof(T), typeof(IStreamingHubBase).GetMethod(nameof(IStreamingHubBase.Connect))!);
+
     public static MethodHandlerMetadata CreateServiceMethodHandlerMetadata<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] T>(string methodName)
     {
         var methods = typeof(T).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(x => x.Name == methodName).ToArray();

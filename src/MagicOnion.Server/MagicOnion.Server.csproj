@@ -35,7 +35,12 @@
   <ItemGroup>
     <ProjectReference Include="..\MagicOnion.Abstractions\MagicOnion.Abstractions.csproj" />
     <ProjectReference Include="..\MagicOnion.Serialization.MessagePack\MagicOnion.Serialization.MessagePack.csproj" />
+    <ProjectReference Include="..\MagicOnion.Server.SourceGenerator\MagicOnion.Server.SourceGenerator.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\MagicOnion.Shared\MagicOnion.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\MagicOnion.Server.SourceGenerator\bin\$(Configuration)\netstandard2.0\MagicOnion.Server.SourceGenerator.dll" PackagePath="analyzers\dotnet\roslyn4.3\cs" Pack="true" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

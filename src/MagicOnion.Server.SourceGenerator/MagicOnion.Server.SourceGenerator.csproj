@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <AnalyzerLanguage>cs</AnalyzerLanguage>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\MagicOnion.Client.SourceGenerator\CodeAnalysis\**\*.cs" LinkBase="Shared\CodeAnalysis" />
+    <Compile Include="..\MagicOnion.Client.SourceGenerator\CodeGen\Extensions\**\*.cs" LinkBase="Shared\CodeGen\Extensions" />
+    <Compile Include="..\MagicOnion.Client.SourceGenerator\CodeGen\MessagePack\**\*.cs" LinkBase="Shared\CodeGen\MessagePack" />
+    <Compile Include="..\MagicOnion.Client.SourceGenerator\CodeGen\MemoryPack\**\*.cs" LinkBase="Shared\CodeGen\MemoryPack" />
+    <Compile Include="..\MagicOnion.Client.SourceGenerator\CodeGen\ISerializerFormatterGenerator.cs" Link="Shared\CodeGen\ISerializerFormatterGenerator.cs" />
+    <Compile Include="..\MagicOnion.Client.SourceGenerator\CodeGen\SerializationFormatterCodeGenContext.cs" Link="Shared\CodeGen\SerializationFormatterCodeGenContext.cs" />
+    <Compile Include="..\MagicOnion.Client.SourceGenerator\GenerationContext.cs" Link="Shared\GenerationContext.cs" />
+    <Compile Include="..\MagicOnion.Client.SourceGenerator\Helpers\**\*.cs" LinkBase="Shared\Helpers" />
+    <Compile Include="..\MagicOnion.Client.SourceGenerator\Internal\**\*.cs" LinkBase="Shared\Internal" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="$(OutputPath)\$(AssemblyName).dll" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis" PrivateAssets="all" />
+    <PackageReference Include="PolySharp">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
+  </ItemGroup>
+
+</Project>
