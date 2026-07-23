@@ -15,7 +15,7 @@ using System.Runtime.ExceptionServices;
 
 namespace MagicOnion.Server.Binder.Internal;
 
-public class MagicOnionGrpcMethodHandler<TService> where TService : class
+public class MagicOnionGrpcMethodHandler<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService> where TService : class
 {
     readonly IList<MagicOnionServiceFilterDescriptor> globalFilters;
     readonly IServiceProvider serviceProvider;

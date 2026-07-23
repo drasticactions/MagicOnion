@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Grpc.Core;
 using MagicOnion.Internal;
@@ -74,7 +75,7 @@ public class StreamingHubMethodHandlerMetadata
 internal class MethodHandlerMetadataFactory
 {
 
-    public static MethodHandlerMetadata CreateServiceMethodHandlerMetadata<T>(string methodName)
+    public static MethodHandlerMetadata CreateServiceMethodHandlerMetadata<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] T>(string methodName)
     {
         var methods = typeof(T).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(x => x.Name == methodName).ToArray();
         switch (methods.Length)
@@ -85,7 +86,7 @@ internal class MethodHandlerMetadataFactory
         }
     }
 
-    public static MethodHandlerMetadata CreateServiceMethodHandlerMetadata(Type serviceClass, MethodInfo methodInfo)
+    public static MethodHandlerMetadata CreateServiceMethodHandlerMetadata([DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] Type serviceClass, MethodInfo methodInfo)
     {
         var serviceInterfaceType = serviceClass.GetInterfaces().First(x => x.GetTypeInfo().IsGenericType && x.GetGenericTypeDefinition() == typeof(IService<>)).GetGenericArguments()[0];
         var parameters = methodInfo.GetParameters();
@@ -110,7 +111,7 @@ internal class MethodHandlerMetadataFactory
         return new MethodHandlerMetadata(serviceClass, methodInfo, methodType, responseType, requestType, parameters, serviceInterfaceType, metadata);
     }
 
-    public static StreamingHubMethodHandlerMetadata CreateStreamingHubMethodHandlerMetadata<T>(string methodName)
+    public static StreamingHubMethodHandlerMetadata CreateStreamingHubMethodHandlerMetadata<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] T>(string methodName)
     {
         var methods = typeof(T).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(x => x.Name == methodName).ToArray();
         switch (methods.Length)
@@ -121,7 +122,9 @@ internal class MethodHandlerMetadataFactory
         }
     }
 
-    public static StreamingHubMethodHandlerMetadata CreateStreamingHubMethodHandlerMetadata(Type serviceClass, MethodInfo methodInfo)
+    [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "The hub interface type is obtained from the annotated service class. The interface and its methods are preserved through the annotations of the service class.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2062", Justification = "The hub interface type is obtained from the annotated service class. The interface and its methods are preserved through the annotations of the service class.")]
+    public static StreamingHubMethodHandlerMetadata CreateStreamingHubMethodHandlerMetadata([DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] Type serviceClass, MethodInfo methodInfo)
     {
         var hubInterface = serviceClass.GetInterfaces().First(x => x.GetTypeInfo().IsGenericType && x.GetGenericTypeDefinition() == typeof(IStreamingHub<,>)).GetGenericArguments()[0];
         var parameters = methodInfo.GetParameters();
@@ -149,7 +152,10 @@ internal class MethodHandlerMetadataFactory
         return new StreamingHubMethodHandlerMetadata(methodId, serviceClass, interfaceMethodInfo, methodInfo, responseType, requestType, parameters, hubInterface, attributes);
     }
 
-    static MethodInfo ResolveInterfaceMethod(Type targetType, Type interfaceType, string targetMethodName)
+    static MethodInfo ResolveInterfaceMethod(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods | DynamicallyAccessedMemberTypes.Interfaces)] Type targetType,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods | DynamicallyAccessedMemberTypes.Interfaces)] Type interfaceType,
+        string targetMethodName)
     {
         var mapping = targetType.GetInterfaceMapWithParents(interfaceType);
         var methodIndex = Array.FindIndex(mapping.TargetMethods, mi => mi.Name == targetMethodName);
@@ -247,6 +253,7 @@ internal class MethodHandlerMetadataFactory
     /// <param name="methodInfo"></param>
     /// <param name="parameters"></param>
     /// <returns></returns>
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "The closed DynamicArgumentTuple types are referenced by the code that binds the service methods (source-generated or dynamically generated), so the instantiations exist at runtime.")]
     static Type GetRequestTypeFromMethod(MethodInfo methodInfo, IReadOnlyList<ParameterInfo> parameters)
     {
         var parameterTypes = parameters.Select(x => x.ParameterType).ToArray();

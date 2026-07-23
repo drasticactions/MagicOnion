@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MagicOnion.Server.Filters;
@@ -12,7 +13,7 @@ public abstract class MagicOnionFilterDescriptor<TFilter>
     public IMagicOnionFilterMetadata Filter { get; }
     public int Order { get; }
 
-    protected MagicOnionFilterDescriptor(Type type, int? order = default)
+    protected MagicOnionFilterDescriptor([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type type, int? order = default)
     {
         if (typeof(TFilter).IsAssignableFrom(type))
         {
@@ -48,9 +49,10 @@ public abstract class MagicOnionFilterDescriptor<TFilter>
     // Create a filter instance from specified type.
     internal class MagicOnionFilterFromTypeFactory : IMagicOnionFilterFactory<TFilter>
     {
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
         public Type Type { get; }
 
-        public MagicOnionFilterFromTypeFactory(Type type)
+        public MagicOnionFilterFromTypeFactory([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type type)
         {
             Type = type;
         }
@@ -61,9 +63,10 @@ public abstract class MagicOnionFilterDescriptor<TFilter>
 
     internal class MagicOnionFilterFromTypeFactoryFactory : IMagicOnionFilterFactory<TFilter>
     {
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
         public Type Type { get; }
 
-        public MagicOnionFilterFromTypeFactoryFactory(Type type)
+        public MagicOnionFilterFromTypeFactoryFactory([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type type)
         {
             Type = type;
         }
@@ -75,7 +78,7 @@ public abstract class MagicOnionFilterDescriptor<TFilter>
 
 public class MagicOnionServiceFilterDescriptor : MagicOnionFilterDescriptor<IMagicOnionServiceFilter>
 {
-    public MagicOnionServiceFilterDescriptor(Type type, int? order = default)
+    public MagicOnionServiceFilterDescriptor([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type type, int? order = default)
         : base(type, order)
     {
     }
@@ -93,7 +96,7 @@ public class MagicOnionServiceFilterDescriptor : MagicOnionFilterDescriptor<IMag
 
 public class StreamingHubFilterDescriptor : MagicOnionFilterDescriptor<IStreamingHubFilter>
 {
-    public StreamingHubFilterDescriptor(Type type, int? order = default)
+    public StreamingHubFilterDescriptor([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type type, int? order = default)
         : base(type, order)
     {
     }

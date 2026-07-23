@@ -1,6 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
+using MagicOnion.Server.Internal;
+
 namespace MagicOnion.Server.Binder;
 
-public interface IMagicOnionGrpcMethodBinder<TService>
+public interface IMagicOnionGrpcMethodBinder<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService>
     where TService : class
 {
     void BindUnary<TRequest, TResponse, TRawRequest, TRawResponse>(IMagicOnionUnaryMethod<TService, TRequest, TResponse, TRawRequest, TRawResponse> method)

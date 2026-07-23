@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
@@ -9,6 +10,10 @@ namespace MagicOnion.Server.Binder.Internal;
 
 internal class DynamicMagicOnionMethodProvider : IMagicOnionGrpcMethodProvider
 {
+    const string Justification = "The provider is only used when RuntimeFeature.IsDynamicCodeSupported is true.";
+
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = Justification)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = Justification)]
     public void MapAllSupportedServiceTypes(MagicOnionGrpcServiceMappingContext context)
     {
         foreach (var serviceType in MagicOnionServicesDiscoverer.GetTypesFromAssemblies(MagicOnionServicesDiscoverer.GetSearchAssemblies()))
@@ -17,7 +22,12 @@ internal class DynamicMagicOnionMethodProvider : IMagicOnionGrpcMethodProvider
         }
     }
 
-    public IReadOnlyList<IMagicOnionGrpcMethod> GetGrpcMethods<TService>() where TService : class
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = Justification)]
+    [UnconditionalSuppressMessage("Trimming", "IL2055", Justification = Justification)]
+    [UnconditionalSuppressMessage("Trimming", "IL2062", Justification = Justification)]
+    [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = Justification)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = Justification)]
+    public IReadOnlyList<IMagicOnionGrpcMethod> GetGrpcMethods<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService>() where TService : class
     {
         var typeServiceImplementation = typeof(TService);
         var typeServiceInterface = typeServiceImplementation.GetInterfaces()
@@ -158,7 +168,12 @@ internal class DynamicMagicOnionMethodProvider : IMagicOnionGrpcMethodProvider
         return methods;
     }
 
-    public IReadOnlyList<IMagicOnionStreamingHubMethod> GetStreamingHubMethods<TService>() where TService : class
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = Justification)]
+    [UnconditionalSuppressMessage("Trimming", "IL2055", Justification = Justification)]
+    [UnconditionalSuppressMessage("Trimming", "IL2062", Justification = Justification)]
+    [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = Justification)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = Justification)]
+    public IReadOnlyList<IMagicOnionStreamingHubMethod> GetStreamingHubMethods<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService>() where TService : class
     {
         if (!typeof(TService).IsAssignableTo(typeof(IStreamingHubMarker)))
         {
@@ -232,6 +247,7 @@ internal class DynamicMagicOnionMethodProvider : IMagicOnionGrpcMethodProvider
         return methods;
     }
 
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = Justification)]
     static Type CreateRequestType(ParameterInfo[] parameters)
     {
         return parameters.Length switch

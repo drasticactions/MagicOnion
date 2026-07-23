@@ -44,6 +44,7 @@ namespace MagicOnion.Serialization.MessagePack
 
 #if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "ClientFactoryProvider is resolved at runtime.")]
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "WrapFallbackResolverIfNeeded throws when the runtime does not support dynamic code generation.")]
 #endif
         public IMagicOnionSerializer Create(MethodType methodType, MethodInfo? methodInfo)
         {
@@ -72,6 +73,9 @@ namespace MagicOnion.Serialization.MessagePack
 
 #if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(nameof(DynamicArgumentTupleTypeCache) + " is incompatible with trimming and Native AOT.")]
+#endif
+#if NET7_0_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(nameof(DynamicArgumentTupleTypeCache) + " is incompatible with Native AOT.")]
 #endif
         MessagePackSerializerOptions WrapFallbackResolverIfNeeded(ParameterInfo[] parameters)
         {

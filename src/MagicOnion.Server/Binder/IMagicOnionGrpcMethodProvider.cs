@@ -1,4 +1,6 @@
-﻿using System.Reflection;
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
+using MagicOnion.Server.Internal;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 
@@ -7,31 +9,41 @@ namespace MagicOnion.Server.Binder;
 public interface IMagicOnionGrpcMethodProvider
 {
     void MapAllSupportedServiceTypes(MagicOnionGrpcServiceMappingContext context);
-    IReadOnlyList<IMagicOnionGrpcMethod> GetGrpcMethods<TService>() where TService : class;
-    IReadOnlyList<IMagicOnionStreamingHubMethod> GetStreamingHubMethods<TService>() where TService : class;
+
+    IReadOnlyList<IMagicOnionGrpcMethod> GetGrpcMethods<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService>() where TService : class;
+
+    IReadOnlyList<IMagicOnionStreamingHubMethod> GetStreamingHubMethods<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService>() where TService : class;
 }
 
 public class MagicOnionGrpcServiceMappingContext(IEndpointRouteBuilder builder) : IEndpointConventionBuilder
 {
     readonly List<MagicOnionServiceEndpointConventionBuilder> innerBuilders = new();
-    readonly MethodInfo methodMapGrpcServiceOfT = typeof(GrpcEndpointRouteBuilderExtensions)
-        .GetMethod(nameof(GrpcEndpointRouteBuilderExtensions.MapGrpcService), BindingFlags.Static | BindingFlags.Public, [typeof(IEndpointRouteBuilder)])!;
+    readonly HashSet<Type> mappedTypes = new();
 
-    public void Map<T>()
+    public void Map<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] T>()
         where T : class, IServiceMarker
     {
+        if (!mappedTypes.Add(typeof(T))) return;
+
         innerBuilders.Add(new MagicOnionServiceEndpointConventionBuilder(builder.MapGrpcService<T>()));
     }
 
+    [RequiresUnreferencedCode("This method uses reflection to map the service type at runtime and is incompatible with trimming. Use 'Map<T>' instead.")]
+    [RequiresDynamicCode("This method may require dynamic code generation to map the service type at runtime. Use 'Map<T>' instead.")]
     public void Map(Type t)
     {
         VerifyServiceType(t);
+
+        if (!mappedTypes.Add(t)) return;
+
+        var methodMapGrpcServiceOfT = typeof(GrpcEndpointRouteBuilderExtensions)
+            .GetMethod(nameof(GrpcEndpointRouteBuilderExtensions.MapGrpcService), BindingFlags.Static | BindingFlags.Public, [typeof(IEndpointRouteBuilder)])!;
 
         innerBuilders.Add(new MagicOnionServiceEndpointConventionBuilder(
             (GrpcServiceEndpointConventionBuilder)methodMapGrpcServiceOfT.MakeGenericMethod(t).Invoke(null, [builder])!));
     }
 
-    static void VerifyServiceType(Type type)
+    static void VerifyServiceType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] Type type)
     {
         if (!typeof(IServiceMarker).IsAssignableFrom(type))
         {

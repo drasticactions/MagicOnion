@@ -40,6 +40,9 @@ public partial class MemoryPackMagicOnionSerializerProvider : IMagicOnionSeriali
         public void Serialize<T>(IBufferWriter<byte> writer, in T value)
             => MemoryPackSerializer.Serialize(writer, value, serializerOptions);
 
+#if NET6_0_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2091", Justification = "The types serialized by MagicOnion are statically referenced from the service interfaces and their formatters are provided by the MemoryPack source generator.")]
+#endif
         public T Deserialize<T>(in ReadOnlySequence<byte> bytes)
             => MemoryPackSerializer.Deserialize<T>(bytes, serializerOptions)!;
     }

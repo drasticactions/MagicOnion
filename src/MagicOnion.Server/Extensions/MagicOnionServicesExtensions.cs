@@ -1,4 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Cysharp.Runtime.Multicast;
 using Cysharp.Runtime.Multicast.InMemory;
 using Cysharp.Runtime.Multicast.Remoting;
@@ -49,7 +51,14 @@ public static class MagicOnionServicesExtensions
         services.AddSingleton<MagicOnionServiceMarker>();
         services.AddSingleton(typeof(StreamingHubRegistry<>));
         services.AddSingleton(typeof(IServiceMethodProvider<>), typeof(MagicOnionGrpcServiceMethodProvider<>));
-        services.TryAddSingleton<IMagicOnionGrpcMethodProvider, DynamicMagicOnionMethodProvider>();
+        if (RuntimeFeature.IsDynamicCodeSupported)
+        {
+            AddDynamicMagicOnionMethodProvider(services);
+        }
+        foreach (var methodProvider in MagicOnionGeneratedServiceRegistry.GetRegisteredMethodProviders())
+        {
+            services.AddSingleton<IMagicOnionGrpcMethodProvider>(methodProvider);
+        }
 
         // MagicOnion: Metrics
         services.TryAddSingleton<MagicOnionMetrics>();
@@ -63,8 +72,24 @@ public static class MagicOnionServicesExtensions
             });
 
         // Add: Multicaster
-        services.TryAddSingleton<IInMemoryProxyFactory>(DynamicInMemoryProxyFactory.Instance);
-        services.TryAddSingleton<IRemoteProxyFactory>(DynamicRemoteProxyFactory.Instance);
+        var generatedProxyFactories = MagicOnionGeneratedServiceRegistry.GetRegisteredProxyFactories();
+        if (RuntimeFeature.IsDynamicCodeSupported && generatedProxyFactories.Length == 0)
+        {
+            services.TryAddSingleton<IInMemoryProxyFactory>(DynamicInMemoryProxyFactory.Instance);
+            services.TryAddSingleton<IRemoteProxyFactory>(DynamicRemoteProxyFactory.Instance);
+        }
+        else
+        {
+            IInMemoryProxyFactory? fallbackInMemoryProxyFactory = null;
+            IRemoteProxyFactory? fallbackRemoteProxyFactory = null;
+            if (RuntimeFeature.IsDynamicCodeSupported)
+            {
+                fallbackInMemoryProxyFactory = DynamicInMemoryProxyFactory.Instance;
+                fallbackRemoteProxyFactory = DynamicRemoteProxyFactory.Instance;
+            }
+            services.TryAddSingleton<IInMemoryProxyFactory>(new MagicOnionGeneratedInMemoryProxyFactory(generatedProxyFactories, fallbackInMemoryProxyFactory));
+            services.TryAddSingleton<IRemoteProxyFactory>(new MagicOnionGeneratedRemoteProxyFactory(generatedProxyFactories, fallbackRemoteProxyFactory));
+        }
         services.TryAddSingleton<IRemoteSerializer, MagicOnionRemoteSerializer>();
         services.TryAddSingleton<IMulticastGroupProvider, RemoteGroupProvider>();
         services.TryAddSingleton<MagicOnionManagedGroupProvider>();
@@ -73,5 +98,12 @@ public static class MagicOnionServicesExtensions
                 sp.GetRequiredService<IOptions<MagicOnionOptions>>().Value.ClientResultsDefaultTimeout));
 
         return new MagicOnionServerBuilder(services);
+    }
+
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The dynamic method provider is only registered when RuntimeFeature.IsDynamicCodeSupported is true.")]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "The dynamic method provider is only registered when RuntimeFeature.IsDynamicCodeSupported is true.")]
+    static void AddDynamicMagicOnionMethodProvider(IServiceCollection services)
+    {
+        services.TryAddSingleton<IMagicOnionGrpcMethodProvider, DynamicMagicOnionMethodProvider>();
     }
 }

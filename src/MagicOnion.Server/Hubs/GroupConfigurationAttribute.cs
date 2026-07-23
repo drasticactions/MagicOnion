@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Cysharp.Runtime.Multicast;
 
 namespace MagicOnion.Server.Hubs;
@@ -5,9 +6,10 @@ namespace MagicOnion.Server.Hubs;
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = true)]
 public class GroupConfigurationAttribute : Attribute
 {
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
     public Type FactoryType { get; }
 
-    public GroupConfigurationAttribute(Type groupProviderType)
+    public GroupConfigurationAttribute([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type groupProviderType)
     {
         if (!typeof(IMulticastGroupProvider).IsAssignableFrom(groupProviderType) && (groupProviderType.IsAbstract || groupProviderType.IsInterface))
         {

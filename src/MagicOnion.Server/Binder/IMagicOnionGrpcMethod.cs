@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Grpc.Core;
 using MagicOnion.Server.Internal;
 
@@ -12,7 +13,7 @@ public interface IMagicOnionGrpcMethod
     MethodHandlerMetadata Metadata { get; }
 }
 
-public interface IMagicOnionGrpcMethod<TService> : IMagicOnionGrpcMethod
+public interface IMagicOnionGrpcMethod<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService> : IMagicOnionGrpcMethod
     where TService : class
 {
     void Bind(IMagicOnionGrpcMethodBinder<TService> binder);

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Grpc.AspNetCore.Server.Model;
 using Grpc.Core;
 using MagicOnion.Internal;
@@ -10,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace MagicOnion.Server.Binder.Internal;
 
-internal class MagicOnionGrpcMethodBinder<TService> : IMagicOnionGrpcMethodBinder<TService>
+internal class MagicOnionGrpcMethodBinder<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService> : IMagicOnionGrpcMethodBinder<TService>
     where TService : class
 {
     readonly ServiceMethodProviderContext<TService> providerContext;

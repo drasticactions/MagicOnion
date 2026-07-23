@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Threading.Tasks;
 using Grpc.Core;
@@ -8,7 +9,7 @@ using MessagePack;
 
 namespace MagicOnion.Server.Binder;
 
-public interface IMagicOnionUnaryMethod<TService, TRequest, TResponse, TRawRequest, TRawResponse> : IMagicOnionGrpcMethod<TService>
+public interface IMagicOnionUnaryMethod<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService, TRequest, TResponse, TRawRequest, TRawResponse> : IMagicOnionGrpcMethod<TService>
     where TService : class
     where TRawRequest : class
     where TRawResponse : class
@@ -16,7 +17,7 @@ public interface IMagicOnionUnaryMethod<TService, TRequest, TResponse, TRawReque
     ValueTask InvokeAsync(TService service, ServiceContext context, TRequest request);
 }
 
-public abstract class MagicOnionUnaryMethodBase<TService, TRequest, TResponse, TRawRequest, TRawResponse>(string serviceName, string methodName)
+public abstract class MagicOnionUnaryMethodBase<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService, TRequest, TResponse, TRawRequest, TRawResponse>(string serviceName, string methodName)
     : IMagicOnionUnaryMethod<TService, TRequest, TResponse, TRawRequest, TRawResponse>
     where TService : class
     where TRawRequest : class
@@ -77,7 +78,7 @@ public abstract class MagicOnionUnaryMethodBase<TService, TRequest, TResponse, T
 }
 
 [DebuggerDisplay("MagicOnionUnaryMethod: {ServiceName,nq}.{MethodName,nq}; Implementation={typeof(TService).ToString(),nq}; Request={typeof(TRequest).ToString(),nq}; RawRequest={typeof(TRawRequest).ToString(),nq}; Response={typeof(TResponse).ToString(),nq}; RawResponse={typeof(TRawResponse).ToString(),nq}")]
-public sealed class MagicOnionUnaryMethod<TService, TRequest, TResponse, TRawRequest, TRawResponse>(string serviceName, string methodName, Func<TService, ServiceContext, TRequest, UnaryResult<TResponse>> invoker)
+public sealed class MagicOnionUnaryMethod<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService, TRequest, TResponse, TRawRequest, TRawResponse>(string serviceName, string methodName, Func<TService, ServiceContext, TRequest, UnaryResult<TResponse>> invoker)
     : MagicOnionUnaryMethodBase<TService, TRequest, TResponse, TRawRequest, TRawResponse>(serviceName, methodName)
     where TService : class
     where TRawRequest : class
@@ -88,7 +89,7 @@ public sealed class MagicOnionUnaryMethod<TService, TRequest, TResponse, TRawReq
 }
 
 [DebuggerDisplay("MagicOnionUnaryMethod: {ServiceName,nq}.{MethodName,nq}; Implementation={typeof(TService).ToString(),nq}; Request={typeof(TRequest).ToString(),nq}; RawRequest={typeof(TRawRequest).ToString(),nq}")]
-public sealed class MagicOnionUnaryMethod<TService, TRequest, TRawRequest>(string serviceName, string methodName, Func<TService, ServiceContext, TRequest, UnaryResult> invoker)
+public sealed class MagicOnionUnaryMethod<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService, TRequest, TRawRequest>(string serviceName, string methodName, Func<TService, ServiceContext, TRequest, UnaryResult> invoker)
     : MagicOnionUnaryMethodBase<TService, TRequest, MessagePack.Nil, TRawRequest, Box<MessagePack.Nil>>(serviceName, methodName)
     where TService : class
     where TRawRequest : class

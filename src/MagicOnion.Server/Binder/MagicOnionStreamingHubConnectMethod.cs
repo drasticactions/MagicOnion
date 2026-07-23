@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Grpc.Core;
 using MagicOnion.Server.Internal;
@@ -6,7 +7,7 @@ using MagicOnion.Server.Internal;
 namespace MagicOnion.Server.Binder;
 
 [DebuggerDisplay("MagicOnionStreamingHubConnectMethod: Service={ServiceName,nq}.{MethodName,nq}")]
-public class MagicOnionStreamingHubConnectMethod<TService> : IMagicOnionGrpcMethod<TService> where TService : class
+public class MagicOnionStreamingHubConnectMethod<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService> : IMagicOnionGrpcMethod<TService> where TService : class
 {
     public MethodType MethodType => MethodType.DuplexStreaming;
     public Type ServiceImplementationType => typeof(TService);

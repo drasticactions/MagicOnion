@@ -25,6 +25,7 @@ internal static class MagicOnionMarshallers
     );
 
     [RequiresUnreferencedCode(nameof(MagicOnionMarshallers) + "." + nameof(CreateRequestType) + " is incompatible with trimming and Native AOT.")]
+    [RequiresDynamicCode(nameof(MagicOnionMarshallers) + "." + nameof(CreateRequestType) + " is incompatible with Native AOT.")]
     public static Type CreateRequestType(ParameterInfo[] parameters)
     {
         if (parameters.Length == 0)
@@ -50,6 +51,7 @@ internal static class MagicOnionMarshallers
     }
 
     [RequiresUnreferencedCode(nameof(MagicOnionMarshallers) + "." + nameof(InstantiateDynamicArgumentTuple) + " is incompatible with trimming and Native AOT.")]
+    [RequiresDynamicCode(nameof(MagicOnionMarshallers) + "." + nameof(InstantiateDynamicArgumentTuple) + " is incompatible with Native AOT.")]
     public static object InstantiateDynamicArgumentTuple(Type[] typeParameters, object[] arguments)
     {
         // start from T2

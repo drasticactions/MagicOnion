@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using MagicOnion;
 using MagicOnion.Server.Binder;
@@ -30,7 +31,7 @@ public static class MagicOnionEndpointRouteBuilderExtensions
     /// Maps specified type as a MagicOnion Unary or StreamingHub service to the route builder.
     /// </summary>
     /// <param name="builder"></param>
-    public static IEndpointConventionBuilder MapMagicOnionService<T>(this IEndpointRouteBuilder builder)
+    public static IEndpointConventionBuilder MapMagicOnionService<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] T>(this IEndpointRouteBuilder builder)
         where T : class, IServiceMarker
     {
         ThrowIfMagicOnionServicesNotRegistered(builder);
@@ -46,6 +47,8 @@ public static class MagicOnionEndpointRouteBuilderExtensions
     /// </summary>
     /// <param name="builder"></param>
     /// <param name="serviceTypes"></param>
+    [RequiresUnreferencedCode("This method uses reflection to map the service types at runtime and is incompatible with trimming. Use 'MapMagicOnionService<T>' instead.")]
+    [RequiresDynamicCode("This method may require dynamic code generation to map the service types at runtime. Use 'MapMagicOnionService<T>' instead.")]
     public static IEndpointConventionBuilder MapMagicOnionService(this IEndpointRouteBuilder builder, params Type[] serviceTypes)
     {
         ThrowIfMagicOnionServicesNotRegistered(builder);
@@ -64,6 +67,8 @@ public static class MagicOnionEndpointRouteBuilderExtensions
     /// </summary>
     /// <param name="builder"></param>
     /// <param name="searchAssemblies"></param>
+    [RequiresUnreferencedCode("This method discovers and maps the service types from assemblies at runtime and is incompatible with trimming. Use 'MapMagicOnionService<T>' instead.")]
+    [RequiresDynamicCode("This method may require dynamic code generation to map the service types at runtime. Use 'MapMagicOnionService<T>' instead.")]
     public static IEndpointConventionBuilder MapMagicOnionService(this IEndpointRouteBuilder builder, params Assembly[] searchAssemblies)
     {
         ThrowIfMagicOnionServicesNotRegistered(builder);

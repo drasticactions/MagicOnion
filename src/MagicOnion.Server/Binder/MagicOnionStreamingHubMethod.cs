@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using MagicOnion.Server.Hubs;
 using MagicOnion.Server.Internal;
@@ -15,7 +16,7 @@ public interface IMagicOnionStreamingHubMethod
     ValueTask InvokeAsync(StreamingHubContext context);
 }
 
-public class MagicOnionStreamingHubMethod<TService, TRequest, TResponse> : IMagicOnionStreamingHubMethod
+public class MagicOnionStreamingHubMethod<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService, TRequest, TResponse> : IMagicOnionStreamingHubMethod
 {
     public string ServiceName { get; }
     public string MethodName { get; }
@@ -61,7 +62,7 @@ public class MagicOnionStreamingHubMethod<TService, TRequest, TResponse> : IMagi
     }
 }
 
-public class MagicOnionStreamingHubMethod<TService, TRequest> : IMagicOnionStreamingHubMethod
+public class MagicOnionStreamingHubMethod<[DynamicallyAccessedMembers(MagicOnionDynamicallyAccessedMemberTypes.ServiceImplementation)] TService, TRequest> : IMagicOnionStreamingHubMethod
 {
     public string ServiceName { get; }
     public string MethodName { get; }

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using MagicOnion.Server.Hubs;
 using Microsoft.Extensions.DependencyInjection;
 using MagicOnion.Server.Filters;
@@ -12,11 +13,12 @@ public class FromServiceFilterAttribute : Attribute,
     IMagicOnionFilterFactory<IMagicOnionServiceFilter>,
     IMagicOnionFilterFactory<IStreamingHubFilter>
 {
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
     public Type Type { get; }
 
     public int Order { get; set; }
 
-    public FromServiceFilterAttribute(Type type)
+    public FromServiceFilterAttribute([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type type)
     {
         if (!typeof(IMagicOnionServiceFilter).IsAssignableFrom(type) &&
             !typeof(IStreamingHubFilter).IsAssignableFrom(type))

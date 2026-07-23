@@ -63,7 +63,7 @@ public class MagicOnionOptions
     public MagicOnionOptions()
     {
         this.IsReturnExceptionStackTraceInErrorDetail = false;
-        this.MessageSerializer = (MagicOnionSerializerProvider.Default is MessagePackMagicOnionSerializerProvider provider)
+        this.MessageSerializer = (System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported && MagicOnionSerializerProvider.Default is MessagePackMagicOnionSerializerProvider provider)
             ? provider.WithEnableFallback(true) // If the default provider is MessagePack, we need to enable fallback options for optional parameters.
             : MagicOnionSerializerProvider.Default;
         this.GlobalFilters = new List<MagicOnionServiceFilterDescriptor>();

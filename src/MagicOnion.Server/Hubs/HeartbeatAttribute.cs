@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace MagicOnion.Server.Hubs;
 
 /// <summary>
@@ -24,6 +26,7 @@ public class HeartbeatAttribute : Attribute
     /// <summary>
     /// Gets or sets an implementation type of <see cref="IStreamingHubHeartbeatMetadataProvider"/>.
     /// </summary>
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
     public Type? MetadataProvider { get; set; }
 
     public HeartbeatAttribute(bool enable)

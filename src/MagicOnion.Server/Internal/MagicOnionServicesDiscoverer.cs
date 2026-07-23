@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 namespace MagicOnion.Server.Internal;
@@ -68,6 +69,7 @@ internal static class MagicOnionServicesDiscoverer
             .ToArray();
     }
 
+    [RequiresUnreferencedCode("Discovering services from assemblies uses Assembly.GetTypes and is incompatible with trimming.")]
     public static IEnumerable<Type> GetTypesFromAssemblies(IEnumerable<Assembly> searchAssemblies)
     {
         return searchAssemblies

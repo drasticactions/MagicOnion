@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using MagicOnion.Server.Filters;
 
 // ReSharper disable once CheckNamespace
@@ -9,7 +10,7 @@ public static class MagicOnionFilterDescriptorExtensions
     /// Adds the MagicOnion filter as type.
     /// </summary>
     /// <param name="descriptors"></param>
-    public static void Add<T>(this IList<MagicOnionServiceFilterDescriptor> descriptors)
+    public static void Add<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] T>(this IList<MagicOnionServiceFilterDescriptor> descriptors)
         where T : IMagicOnionFilterMetadata
     {
         descriptors.Add(new MagicOnionServiceFilterDescriptor(typeof(T)));
@@ -43,7 +44,7 @@ public static class MagicOnionFilterDescriptorExtensions
     /// Adds the MagicOnion StreamingHub filter as type.
     /// </summary>
     /// <param name="descriptors"></param>
-    public static void Add<T>(this IList<StreamingHubFilterDescriptor> descriptors)
+    public static void Add<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] T>(this IList<StreamingHubFilterDescriptor> descriptors)
         where T : IMagicOnionFilterMetadata
     {
         descriptors.Add(new StreamingHubFilterDescriptor(typeof(T)));
